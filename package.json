@@ -1,0 +1,68 @@
+{
+  "name": "editpdffree",
+  "productName": "Folio PDF",
+  "version": "1.0.0",
+  "description": "Read and edit PDFs in the browser or offline on Windows. Files never leave your device.",
+  "main": "electron/main.cjs",
+  "author": "iuiuiu",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/copy-pdfjs-assets.mjs",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && vite build",
+    "preview": "vite preview",
+    "electron:dev": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win --x64",
+    "dist:win:portable": "npm run build && electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "vite": "^8.4.4"
+  },
+  "build": {
+    "appId": "com.iuiuiu.foliopdf",
+    "productName": "Folio PDF",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "pdf",
+        "name": "PDF Document",
+        "description": "PDF Document",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "artifactName": "FolioPDF-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "FolioPDF-${version}-portable.exe"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elegaspi0213/editpdffree.git"
+  }
+}

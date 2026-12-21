@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Read and edit PDFs privately. Everything runs on your device." />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Folio PDF</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img src="./favicon.svg" alt="" width="22" height="22" />
+        <span>Folio</span>
+      </div>
+
+      <div class="group">
+        <button class="btn" data-action="open" title="Open PDF (Ctrl+O)">
+          <svg viewBox="0 0 24 24"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1Z"/></svg>
+          <span>Open</span>
+        </button>
+        <button class="btn primary" data-action="save" title="Save (Ctrl+S)" disabled>
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+          <span data-save-label>Save</span>
+        </button>
+      </div>
+
+      <div class="group tools" role="toolbar" aria-label="Editing tools">
+        <button class="tool active" data-tool="select" title="Select / move (V)">
+          <svg viewBox="0 0 24 24"><path d="m5 3 14 8-6 2-3 6Z"/></svg>
+        </button>
+        <button class="tool" data-tool="text" title="Add text (T)">
+          <svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>
+        </button>
+        <button class="tool" data-tool="highlight" title="Highlight (H)">
+          <svg viewBox="0 0 24 24"><path d="m9 11-5 5v4h4l5-5M9 11l6-6 4 4-6 6M9 11l4 4"/></svg>
+        </button>
+        <button class="tool" data-tool="draw" title="Draw (D)">
+          <svg viewBox="0 0 24 24"><path d="M3 17c3-3 5-8 8-8s1 7 4 7 3-4 6-5"/></svg>
+        </button>
+        <button class="tool" data-tool="box" title="Rectangle (R)">
+          <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+        </button>
+        <button class="tool" data-tool="whiteout" title="White-out / redact (W) — you can permanently redact when saving">
+          <svg viewBox="0 0 24 24"><path d="m7 21-4-4L14 6l4 4L8 21Zm5-14 3-3 4 4-3 3M10 21h11"/></svg>
+        </button>
+        <button class="tool" data-tool="image" title="Insert image (I)">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+        </button>
+        <button class="tool" data-tool="signature" title="Signature (S)">
+          <svg viewBox="0 0 24 24"><path d="M3 19c2-1 3-6 5-6s0 5 2 5 2-3 4-3 1 2 3 2M14 4l6 6-8 8H6v-6Z"/></svg>
+        </button>
+      </div>
+
+      <div class="group style-controls">
+        <label class="swatch" title="Colour">
+          <input type="color" id="color" value="#d4183d" />
+        </label>
+        <select id="font" title="Font">
+          <option value="Helvetica">Sans</option>
+          <option value="Times">Serif</option>
+          <option value="Courier">Mono</option>
+        </select>
+        <label class="num" title="Text size / line width">
+          <input type="number" id="size" min="4" max="144" value="14" />
+          <span>pt</span>
+        </label>
+        <button class="btn icon" data-action="undo" title="Undo (Ctrl+Z)" disabled>
+          <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+        </button>
+        <button class="btn icon" data-action="redo" title="Redo (Ctrl+Y)" disabled>
+          <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H9a5 5 0 0 0 0 10h3"/></svg>
+        </button>
+        <button class="btn icon danger" data-action="delete-selected" title="Delete selected (Del)" disabled>
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+        </button>
+      </div>
+
+      <div class="group zoom">
+        <button class="btn icon" data-action="zoom-out" title="Zoom out (Ctrl -)">−</button>
+        <button class="btn zoom-label" data-action="fit" title="Fit to width">100%</button>
+        <button class="btn icon" data-action="zoom-in" title="Zoom in (Ctrl +)">+</button>
+        <span class="page-indicator"><input id="page-input" type="text" value="0" aria-label="Page" /> / <span id="page-count">0</span></span>
+      </div>
+
+      <a class="btn download-win" id="download-win" hidden target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M3 5.5 10 4.5v7H3Zm8-1.1L21 3v8.5H11ZM3 12.5h7v7l-7-1Zm8 0h10V21l-10-1.4Z"/></svg>
+        <span>Windows app</span>
+      </a>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-actions">
+          <button class="btn small" data-action="add-pdf" title="Append pages from another PDF">+ PDF</button>
+          <button class="btn small" data-action="add-blank" title="Insert a blank page after the current page">+ Blank</button>
+        </div>
+        <ol class="thumbs" id="thumbs"></ol>
+      </aside>
+
+      <main class="viewer" id="viewer">
+        <section class="welcome" id="welcome">
+          <div class="drop" id="drop">
+            <svg viewBox="0 0 24 24" class="big"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5M12 18v-6m-3 3 3-3 3 3"/></svg>
+            <h1>Open a PDF to read or edit</h1>
+            <p>Drop a file here, or</p>
+            <button class="btn primary" data-action="open">Choose PDF</button>
+            <ul class="features">
+              <li>Add text, highlights, drawings, boxes, images and signatures</li>
+              <li>White-out content, rotate, reorder, delete and merge pages</li>
+              <li>Save a real PDF that opens anywhere</li>
+            </ul>
+          </div>
+          <p class="privacy">
+            <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z M9 12l2 2 4-4"/></svg>
+            <span data-privacy-text>Your file is processed entirely in this browser. Nothing is uploaded.</span>
+          </p>
+        </section>
+        <div class="pages" id="pages"></div>
+      </main>
+    </div>
+
+    <dialog id="sig-dialog">
+      <form method="dialog">
+        <h2>Draw your signature</h2>
+        <canvas id="sig-pad" width="600" height="220"></canvas>
+        <div class="dialog-actions">
+          <button type="button" class="btn" id="sig-clear">Clear</button>
+          <span class="spacer"></span>
+          <button value="cancel" class="btn">Cancel</button>
+          <button value="ok" class="btn primary" id="sig-ok">Use signature</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <input type="file" id="file-input" accept="application/pdf,.pdf" hidden />
+    <input type="file" id="add-input" accept="application/pdf,.pdf" hidden />
+    <input type="file" id="image-input" accept="image/*" hidden />
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
