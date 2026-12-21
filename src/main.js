@@ -1611,10 +1611,9 @@ function hideLoading() {
 document.body.dataset.tool = 'select';
 syncControls();
 
-// Direct download links to the latest GitHub Release (the repo is public). Override with VITE_* env vars.
-const RELEASES = import.meta.env.VITE_RELEASES_URL || 'https://github.com/elegaspi0213/editpdffree/releases/latest/download';
-const SETUP_URL = import.meta.env.VITE_WINDOWS_DOWNLOAD_URL || `${RELEASES}/EraPDF-Setup.exe`;
-const PORTABLE_URL = import.meta.env.VITE_WINDOWS_PORTABLE_URL || `${RELEASES}/EraPDF-Portable.exe`;
+// Every download button starts the installer download directly (no GitHub page in between).
+// "latest/download/<file>" always resolves to the newest release's file.
+const SETUP_URL = 'https://github.com/elegaspi0213/editpdffree/releases/latest/download/EraPDF-Setup.exe';
 
 if (platform.isDesktop) {
   document.body.classList.add('desktop');
@@ -1631,7 +1630,6 @@ if (platform.isDesktop) {
   platform.desktop.ready?.();
 } else {
   for (const id of ['#download-win', '#dl-setup', '#intro-app']) $(id).href = SETUP_URL;
-  $('#dl-portable').href = PORTABLE_URL;
   showIntroOnce();
 }
 

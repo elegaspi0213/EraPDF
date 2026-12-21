@@ -158,8 +158,6 @@ body.has-doc .welcome { display: none; }
 .download-text span { display: block; color: var(--ink-2); font-size: 13px; margin-top: 2px; line-height: 1.45; }
 .download-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .download-actions .btn { height: 38px; padding: 0 14px; white-space: nowrap; }
-.dl-alt { font-size: 12px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
-.dl-alt:hover { color: var(--ink); }
 @media (max-width: 640px) {
   .download-card { grid-template-columns: 1fr; text-align: center; }
   .download-icon { margin: 0 auto; }

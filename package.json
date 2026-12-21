@@ -1,7 +1,7 @@
 {
   "name": "erapdf",
   "productName": "EraPDF",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "description": "EraPDF: read and edit PDFs in the browser or offline on Windows. Files never leave your device.",
   "main": "electron/main.cjs",
   "author": "elegaspi0213",

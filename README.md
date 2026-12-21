@@ -31,7 +31,7 @@ npm run build      # outputs dist/
 Deploy: push this folder to GitHub, then import it at vercel.com/new. Vercel reads `vercel.json` (build `npm run build`, output `dist`), so you don't need to change any settings.
 Or use the CLI: `npx vercel --prod`.
 
-The site's download buttons point to this repo's latest release (see Releases below). To link somewhere else, set `VITE_WINDOWS_DOWNLOAD_URL` and `VITE_WINDOWS_PORTABLE_URL` in Vercel.
+The site's download buttons point to this repo's latest release (see Releases below). You can also share `https://<your-site>/download`, which starts the installer download right away.
 
 The production build has a strict Content-Security-Policy (`connect-src 'self'`), so the page itself cannot send a document to any server.
 
@@ -47,7 +47,7 @@ The desktop app is the same code inside Electron, with extra protections:
 Every push to `main` makes GitHub Actions build `EraPDF-Setup.exe` (installer) and `EraPDF-Portable.exe` and publish them as release `v<version>`, using the version in `package.json`. To publish a new release, bump `"version"`. Changes to `.md` files alone don't trigger a build.
 
 The website's download buttons link straight to the newest installer:
-`https://github.com/elegaspi0213/editpdffree/releases/latest/download/EraPDF-Setup.exe` (portable: `EraPDF-Portable.exe`). This works because the repo is public.
+`https://github.com/elegaspi0213/editpdffree/releases/latest/download/EraPDF-Setup.exe`. This works because the repo is public.
 
 To build on your own Windows PC instead, run `npm install`, then `npm run dist:win`. The `.exe` files are written to `release/`.
 

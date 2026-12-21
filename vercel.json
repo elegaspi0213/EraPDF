@@ -35,5 +35,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/download",
+      "destination": "https://github.com/elegaspi0213/editpdffree/releases/latest/download/EraPDF-Setup.exe",
+      "permanent": false
+    }
   ]
 }
