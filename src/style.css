@@ -253,3 +253,8 @@ body.has-doc .topbar { gap: 6px; }
 body.has-doc .group { padding-right: 6px; }
 body.has-doc .doc-chip { max-width: 190px; }
 @media (max-width: 1440px) { body.has-doc .group > .btn > span { display: none; } body.has-doc .group > .btn:not(.icon):not(.zoom-label) { width: 34px; padding: 0; } }
+
+.privacy-points a { color: #0f5a2b; font-weight: 600; }
+.site-footer { text-align: center; color: var(--ink-3); font-size: 12.5px; line-height: 1.6; margin: 4px 0 0; }
+.site-footer a { color: var(--ink-2); }
+@media (max-width: 1320px) { body.has-doc .brand span { display: none; } }

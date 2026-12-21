@@ -1,11 +1,11 @@
 {
-  "name": "editpdffree",
-  "productName": "Folio PDF",
-  "version": "1.0.3",
-  "description": "Read and edit PDFs in the browser or offline on Windows. Files never leave your device.",
+  "name": "erapdf",
+  "productName": "EraPDF",
+  "version": "1.1.0",
+  "description": "EraPDF: read and edit PDFs in the browser or offline on Windows. Files never leave your device.",
   "main": "electron/main.cjs",
-  "author": "iuiuiu",
-  "license": "MIT",
+  "author": "elegaspi0213",
+  "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "module",
   "scripts": {
@@ -25,15 +25,16 @@
     "vite": "^8.4.4"
   },
   "build": {
-    "appId": "com.iuiuiu.foliopdf",
-    "productName": "Folio PDF",
+    "appId": "com.elegaspi0213.erapdf",
+    "productName": "EraPDF",
     "directories": {
       "output": "release"
     },
     "files": [
       "dist/**/*",
       "electron/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE"
     ],
     "fileAssociations": [
       {
@@ -55,14 +56,16 @@
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
       "createDesktopShortcut": true,
-      "artifactName": "FolioPDF-Setup.${ext}"
+      "artifactName": "EraPDF-Setup.${ext}",
+      "license": "LICENSE"
     },
     "portable": {
-      "artifactName": "FolioPDF-Portable.${ext}"
+      "artifactName": "EraPDF-Portable.${ext}"
     }
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/elegaspi0213/editpdffree.git"
-  }
+  },
+  "homepage": "https://github.com/elegaspi0213/editpdffree"
 }

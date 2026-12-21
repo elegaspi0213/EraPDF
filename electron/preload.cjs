@@ -1,6 +1,7 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
-contextBridge.exposeInMainWorld('folioDesktop', {
+contextBridge.exposeInMainWorld('eraDesktop', {
   openPdf: () => ipcRenderer.invoke('open-pdf'),
   savePdf: (bytes, opts) => ipcRenderer.invoke('save-pdf', bytes, opts),
   setDirty: (dirty) => ipcRenderer.send('set-dirty', dirty),

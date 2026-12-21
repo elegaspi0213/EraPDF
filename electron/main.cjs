@@ -1,4 +1,4 @@
-// Folio PDF — desktop shell. Serves the built web app from a private app://
+// EraPDF — desktop shell. Licensed under AGPL-3.0-or-later (see LICENSE). Serves the built web app from a private app://
 // scheme and blocks every network request, so documents stay on this computer.
 const { app, BrowserWindow, dialog, ipcMain, Menu, protocol, net, session, shell } = require('electron');
 const path = require('node:path');
@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 
 const DIST = path.join(__dirname, '..', 'dist');
 const SCHEME = 'app';
-const ORIGIN = `${SCHEME}://folio`;
+const ORIGIN = `${SCHEME}://erapdf`;
 
 protocol.registerSchemesAsPrivileged([
   { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
@@ -43,7 +43,7 @@ function createWindow() {
     height: 900,
     minWidth: 760,
     minHeight: 520,
-    title: 'Folio PDF',
+    title: 'EraPDF',
     backgroundColor: '#eceff4',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     show: false,
@@ -73,7 +73,7 @@ function createWindow() {
       defaultId: 1,
       cancelId: 1,
       message: 'You have unsaved changes.',
-      detail: 'Close Folio PDF and discard them?',
+      detail: 'Close EraPDF and discard them?',
     });
     if (choice !== 0) e.preventDefault();
   });
@@ -120,7 +120,7 @@ ipcMain.handle('save-pdf', async (_e, bytes, opts = {}) => {
     target = /\.pdf$/i.test(res.filePath) ? res.filePath : `${res.filePath}.pdf`;
   }
   // write to a temp file first so a failed save never corrupts the original
-  const tmp = `${target}.folio-tmp`;
+  const tmp = `${target}.erapdf-tmp`;
   await fs.writeFile(tmp, Buffer.from(bytes));
   await fs.rename(tmp, target);
   return { name: path.basename(target), path: target };
@@ -138,11 +138,12 @@ app.on('second-instance', (_e, argv) => {
 });
 
 app.whenReady().then(() => {
-  // Serve dist/ from app://folio/ with path-traversal protection.
+  // Serve dist/ from app://erapdf/ with path-traversal protection.
   protocol.handle(SCHEME, (req) => {
     const { pathname } = new URL(req.url);
     const file = path.normalize(path.join(DIST, decodeURIComponent(pathname)));
-    if (!file.startsWith(DIST)) return new Response('Forbidden', { status: 403 });
+    const rel = path.relative(DIST, file);
+    if (rel.startsWith('..') || path.isAbsolute(rel)) return new Response('Forbidden', { status: 403 });
     return net.fetch(pathToFileURL(file).toString());
   });
 

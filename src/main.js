@@ -1,3 +1,5 @@
+// EraPDF (editpdffree): https://github.com/elegaspi0213/editpdffree
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import './style.css';
 import * as pdfjsLib from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
@@ -766,7 +768,7 @@ thumbsEl.addEventListener('dragstart', (e) => {
   dragThumbId = li.dataset.id;
   li.classList.add('dragging');
   e.dataTransfer.effectAllowed = 'move';
-  e.dataTransfer.setData('text/x-folio-page', dragThumbId);
+  e.dataTransfer.setData('text/x-erapdf-page', dragThumbId);
 });
 thumbsEl.addEventListener('dragend', () => {
   dragThumbId = null;
@@ -1323,7 +1325,7 @@ async function buildPdf({ flatten = false } = {}) {
       }
     }
   }
-  out.setProducer('Folio PDF');
+  out.setProducer('EraPDF');
   out.setModificationDate(new Date());
   return { bytes: await out.save(), replaced };
 }
@@ -1610,8 +1612,8 @@ syncControls();
 
 // Direct download links to the latest GitHub Release (the repo is public). Override with VITE_* env vars.
 const RELEASES = import.meta.env.VITE_RELEASES_URL || 'https://github.com/elegaspi0213/editpdffree/releases/latest/download';
-const SETUP_URL = import.meta.env.VITE_WINDOWS_DOWNLOAD_URL || `${RELEASES}/FolioPDF-Setup.exe`;
-const PORTABLE_URL = import.meta.env.VITE_WINDOWS_PORTABLE_URL || `${RELEASES}/FolioPDF-Portable.exe`;
+const SETUP_URL = import.meta.env.VITE_WINDOWS_DOWNLOAD_URL || `${RELEASES}/EraPDF-Setup.exe`;
+const PORTABLE_URL = import.meta.env.VITE_WINDOWS_PORTABLE_URL || `${RELEASES}/EraPDF-Portable.exe`;
 
 if (platform.isDesktop) {
   document.body.classList.add('desktop');
@@ -1631,5 +1633,5 @@ if (platform.isDesktop) {
   $('#dl-portable').href = PORTABLE_URL;
 }
 
-// Exposed for automated tests.
-window.__folio = { state, buildPdf, openDocument, closeDocument, setTool, setZoom };
+// Exposed for automated tests in development builds only.
+if (import.meta.env.DEV || import.meta.env.VITE_TEST_HOOKS) window.__erapdf = { state, buildPdf, openDocument, closeDocument, setTool, setZoom };

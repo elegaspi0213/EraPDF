@@ -1,7 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // Thin layer that hides the difference between the web build and the
-// Windows desktop build (Electron exposes window.folioDesktop via preload).
+// Windows desktop build (Electron exposes window.eraDesktop via preload).
 
-export const desktop = typeof window !== 'undefined' ? window.folioDesktop ?? null : null;
+export const desktop = typeof window !== 'undefined' ? window.eraDesktop ?? null : null;
 export const isDesktop = !!desktop;
 
 const pdfPickerTypes = [{ description: 'PDF document', accept: { 'application/pdf': ['.pdf'] } }];
@@ -97,6 +98,6 @@ export async function savePdf(bytes, target, { saveAs = false } = {}) {
 }
 
 export function setDirty(dirty, title) {
-  document.title = (dirty ? '• ' : '') + (title ? `${title} — Folio PDF` : 'Folio PDF');
+  document.title = (dirty ? '• ' : '') + (title ? `${title} — EraPDF` : 'EraPDF');
   desktop?.setDirty?.(dirty);
 }

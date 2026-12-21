@@ -1,4 +1,7 @@
-# editpdffree (Folio PDF)
+# EraPDF
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+
 
 Read and edit PDFs in the browser (deployable to Vercel) or offline as a Windows app.
 **Nothing is ever uploaded.** Both versions do all the work on your own computer.
@@ -13,7 +16,7 @@ Select tool: click to select, drag to move, arrow keys to nudge (Shift = 10 px),
 
 Shortcuts: `V` select · `T` text · `H` highlight · `D` draw · `R` rectangle · `W` white-out · `I` image · `S` signature · `Ctrl+O` open · `Ctrl+S` save · `Ctrl+Shift+S` save as · `Esc` cancel. Close the current PDF with the **×** next to its name (`Ctrl+W` in the Windows app).
 
-**White-out vs redaction.** White-out only covers content. When you save a file that has white-out, Folio asks if you want to **permanently redact**. If you say yes, the affected pages are saved as images, so the covered text is truly gone (it can't be selected or copied out).
+**White-out vs redaction.** White-out only covers content. When you save a file that has white-out, EraPDF asks if you want to **permanently redact**. If you say yes, the affected pages are saved as images, so the covered text is truly gone (it can't be selected or copied out).
 
 **Limitations:** it does not edit text that is already in the PDF (cover it with white-out and type over it instead). Added text uses the standard PDF fonts, which support Latin characters only; other characters are saved as “?”. Password-protected PDFs can be viewed but not saved.
 
@@ -41,10 +44,10 @@ The desktop app is the same code inside Electron, with extra protections:
 - it registers as an "Open with" handler for `.pdf` files
 
 ### Releases (automatic)
-Every push to `main` makes GitHub Actions build `FolioPDF-Setup.exe` (installer) and `FolioPDF-Portable.exe` and publish them as release `v<version>`, using the version in `package.json`. To publish a new release, bump `"version"`. Changes to `.md` files alone don't trigger a build.
+Every push to `main` makes GitHub Actions build `EraPDF-Setup.exe` (installer) and `EraPDF-Portable.exe` and publish them as release `v<version>`, using the version in `package.json`. To publish a new release, bump `"version"`. Changes to `.md` files alone don't trigger a build.
 
 The website's download buttons link straight to the newest installer:
-`https://github.com/elegaspi0213/editpdffree/releases/latest/download/FolioPDF-Setup.exe` (portable: `FolioPDF-Portable.exe`). This works because the repo is public.
+`https://github.com/elegaspi0213/editpdffree/releases/latest/download/EraPDF-Setup.exe` (portable: `EraPDF-Portable.exe`). This works because the repo is public.
 
 To build on your own Windows PC instead, run `npm install`, then `npm run dist:win`. The `.exe` files are written to `release/`.
 
@@ -60,3 +63,33 @@ scripts/                copies pdf.js fonts/cmaps into public/ so nothing loads 
 vercel.json             Vercel build + security headers
 .github/workflows/      Windows build on GitHub Actions
 ```
+
+## Open source: copy it, but keep it open 🔓
+
+This project is **free and open source** under the **[GNU AGPL-3.0](LICENSE)**. You're welcome to copy, use, change and even sell it. In return, your version has to stay open source too.
+
+**If you want to build on it:**
+1. **Fork this repo** (the "Fork" button at the top of GitHub) instead of copying the files into a closed project. A fork keeps the link back to the original.
+2. **Keep the license.** Leave the `LICENSE` file and the `SPDX-License-Identifier` lines in place. Your changes are also covered by AGPL-3.0.
+3. **Publish your source code.** If you share your version, including just **running it as a website** that other people use, you must make your full source code available to those users, for example with a public repo and a link in the app.
+4. **Give credit.** Mention that your project is based on EraPDF, with a link back here.
+5. **Say what you changed**, and don't present your version as the official one.
+
+What you **can't** do: take this code (or a modified version) and ship it as closed-source software or a closed-source hosted service.
+
+Bug reports, ideas and pull requests are welcome. Contributions to this repo are accepted under the same AGPL-3.0 license.
+
+*This is a plain-language summary. The [LICENSE](LICENSE) file is what legally applies.*
+
+## Third-party software
+
+EraPDF is built on these open-source projects, each under its own license:
+
+| Project | Used for | License |
+|---|---|---|
+| [PDF.js](https://github.com/mozilla/pdf.js) (Mozilla) | Displaying PDFs | Apache-2.0 |
+| [pdf-lib](https://github.com/Hopding/pdf-lib) | Writing edited PDFs | MIT |
+| [Electron](https://github.com/electron/electron) | Windows desktop app | MIT |
+| [Vite](https://github.com/vitejs/vite) | Build tool | MIT |
+
+All of these licenses are compatible with AGPL-3.0.
