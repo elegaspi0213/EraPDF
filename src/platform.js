@@ -97,7 +97,9 @@ export async function savePdf(bytes, target, { saveAs = false } = {}) {
   return { ...target };
 }
 
+const DEFAULT_TITLE = typeof document !== 'undefined' ? document.title : 'EraPDF';
+
 export function setDirty(dirty, title) {
-  document.title = (dirty ? '• ' : '') + (title ? `${title} — EraPDF` : 'EraPDF');
+  document.title = (dirty ? '• ' : '') + (title ? `${title} — EraPDF` : DEFAULT_TITLE);
   desktop?.setDirty?.(dirty);
 }

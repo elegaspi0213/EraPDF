@@ -35,6 +35,12 @@ The site's download buttons point to this repo's latest release (see Releases be
 
 The production build has a strict Content-Security-Policy (`connect-src 'self'`), so the page itself cannot send a document to any server.
 
+### Search engines (SEO)
+The site ships with a search-optimized title and description, a canonical URL, link-preview cards (`og-image.jpg`), structured data (WebApplication, WebSite and FAQPage), a web app manifest, and a `robots.txt` and `sitemap.xml` generated at build time. The heavy PDF engines load only after the page appears, so the first load stays small and fast.
+
+- The site address defaults to `https://editpdffree.vercel.app`. If yours is different (for example a custom domain), set `VITE_SITE_URL` in Vercel → Settings → Environment Variables and redeploy.
+- Register the site in [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters), then submit `/sitemap.xml`.
+
 ## Windows app
 
 The desktop app is the same code inside Electron, with extra protections:

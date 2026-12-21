@@ -1,12 +1,26 @@
 // EraPDF: https://github.com/elegaspi0213/EraPDF
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import './style.css';
-import * as pdfjsLib from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { PDFDocument, StandardFonts, rgb, degrees, BlendMode, LineCapStyle } from 'pdf-lib';
 import * as platform from './platform.js';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+// The PDF engines are big, so they load after the page is shown (faster first load = better search ranking).
+let pdfjsLib = null;
+let pdfLib = null;
+async function loadPdfjs() {
+  if (!pdfjsLib) {
+    pdfjsLib = await import('pdfjs-dist');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+  }
+  return pdfjsLib;
+}
+async function loadPdfLib() {
+  return (pdfLib ??= await import('pdf-lib'));
+}
+// Warm both up once the page is idle, so opening and saving feel instant (and keep working offline).
+const warmUp = () => { loadPdfjs().catch(() => {}); loadPdfLib().catch(() => {}); };
+if ('requestIdleCallback' in window) requestIdleCallback(warmUp, { timeout: 4000 });
+else setTimeout(warmUp, 1500);
 const PDFJS_ASSETS = new URL('./pdfjs/', document.baseURI).href;
 
 // ---------------------------------------------------------------------------
@@ -15,9 +29,9 @@ const PDFJS_ASSETS = new URL('./pdfjs/', document.baseURI).href;
 const PT_TO_PX = 96 / 72; // 100% zoom = real size on screen
 const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 const FONTS = {
-  Helvetica: { css: 'Helvetica, Arial, "Liberation Sans", sans-serif', lib: StandardFonts.Helvetica, asc: 0.947 },
-  Times: { css: '"Times New Roman", Times, "Liberation Serif", serif', lib: StandardFonts.TimesRoman, asc: 0.937 },
-  Courier: { css: '"Courier New", Courier, "Liberation Mono", monospace', lib: StandardFonts.Courier, asc: 0.866 },
+  Helvetica: { css: 'Helvetica, Arial, "Liberation Sans", sans-serif', lib: 'Helvetica', asc: 0.947 },
+  Times: { css: '"Times New Roman", Times, "Liberation Serif", serif', lib: 'Times-Roman', asc: 0.937 },
+  Courier: { css: '"Courier New", Courier, "Liberation Mono", monospace', lib: 'Courier', asc: 0.866 },
 };
 const LINE_HEIGHT = 1.2;
 const HIGHLIGHT_ALPHA = 0.38;
@@ -315,6 +329,7 @@ function askPassword(name, retry) {
 }
 
 async function loadSource(bytes, name, onProgress) {
+  await loadPdfjs();
   const task = pdfjsLib.getDocument({
     data: bytes.slice(), // pdf.js transfers the buffer to its worker; keep our copy intact
     cMapUrl: PDFJS_ASSETS + 'cmaps/',
@@ -1305,10 +1320,6 @@ function trimCanvas(c) {
 // ---------------------------------------------------------------------------
 // Export with pdf-lib
 // ---------------------------------------------------------------------------
-const hexToRgb = (hex) => {
-  const n = parseInt(hex.slice(1), 16);
-  return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
-};
 
 function encodable(font, text) {
   let out = '';
@@ -1344,6 +1355,11 @@ async function rasterizePage(pg, dpi) {
 }
 
 async function buildPdf({ flatten = false } = {}) {
+  const { PDFDocument, rgb, degrees, BlendMode, LineCapStyle } = await loadPdfLib();
+  const hexToRgb = (hex) => {
+    const n = parseInt(hex.slice(1), 16);
+    return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+  };
   const out = await PDFDocument.create();
   const libDocs = new Map();
   const fonts = new Map();
