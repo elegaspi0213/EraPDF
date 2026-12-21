@@ -380,8 +380,7 @@ async function loadSource(bytes, name, onProgress) {
 
 function warnIfDamaged(pages, name) {
   if (!pages.some((pg) => pg.damaged)) return;
-  toast(`"${name}" is damaged, so parts of it are missing and some pages may look blank. Opening it in another app won't help. Try downloading the file again.`, true);
-}" is damaged: ${n} page${n === 1 ? '' : 's'} couldn't be read and ${n === 1 ? 'is' : 'are'} shown blank. Try downloading the file again.`, true);
+  toast(`"${name}" is damaged, so parts of it are missing and some pages may look blank. Try downloading the file again.`, true);
 }
 
 function destroySource(src) {
