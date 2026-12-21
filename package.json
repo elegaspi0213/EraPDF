@@ -14,8 +14,8 @@
     "build": "npm run assets && vite build",
     "preview": "vite preview",
     "electron:dev": "npm run build && electron .",
-    "dist:win": "npm run build && electron-builder --win --x64",
-    "dist:win:portable": "npm run build && electron-builder --win portable --x64"
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never",
+    "dist:win:portable": "npm run build && electron-builder --win portable --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^45.8.2",

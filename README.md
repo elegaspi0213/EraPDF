@@ -41,9 +41,10 @@ The desktop app is the same code inside Electron, with extra protections:
 - it asks before closing if you have unsaved changes
 - it registers as an "Open with" handler for `.pdf` files
 
-### Build the installer
-- **On a Windows PC:** run `npm install`, then `npm run dist:win`. This creates `release/FolioPDF-Setup-1.0.0.exe` (installer) and `release/FolioPDF-1.0.0-portable.exe`.
-- **Without Windows:** push to GitHub and run the **Build Windows app** workflow from the Actions tab. You can also push a tag such as `v1.0.0`; the `.exe` files are then attached to a GitHub Release.
+### Releases (automatic)
+Every push to `main` makes GitHub Actions build the Windows installer and portable `.exe` and publish them as **GitHub Release `v<version>`**, using the version in `package.json`. Pushing again with the same version updates that release's files. To publish a new release, bump `"version"` (e.g. `1.0.0` → `1.0.1`). Changes to `.md` files alone don't trigger a build.
+
+To build on your own Windows PC instead, run `npm install`, then `npm run dist:win`. The `.exe` files are written to `release/`.
 
 Test it locally without packaging: `npm run electron:dev`.
 

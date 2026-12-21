@@ -1,35 +1,68 @@
-# Builds the Windows installer + portable .exe on a real Windows machine.
-# Run it from the Actions tab, or push a tag like v1.0.0 to also publish a GitHub Release
-# (the website's "Windows app" button can then point at /releases/latest).
+# Builds the Windows installer + portable .exe on a real Windows machine and
+# publishes them as a GitHub Release automatically.
+#
+# - Every push to main builds and publishes release v<version> (version comes from package.json).
+#   Pushing again with the same version updates that release's files.
+#   Bump "version" in package.json to create a new release (e.g. 1.0.0 -> 1.0.1).
+# - You can also run it by hand from the Actions tab.
 name: Build Windows app
 
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore:
+      - '**.md'
 
 permissions:
   contents: write
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: true
 
 jobs:
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
+      - name: Read version
+        id: version
+        shell: bash
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
       - run: npm ci
-      - run: npm run dist:win
+
+      - name: Build Windows app
+        run: npm run dist:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
       - uses: actions/upload-artifact@v4
         with:
-          name: FolioPDF-windows
-          path: |
-            release/*.exe
-      - if: startsWith(github.ref, 'refs/tags/v')
+          name: FolioPDF-windows-${{ steps.version.outputs.version }}
+          path: release/*.exe
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Folio PDF v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          make_latest: 'true'
           files: release/*.exe
+          body: |
+            **Windows downloads**
+            - `FolioPDF-Setup-${{ steps.version.outputs.version }}.exe`: installer (adds Start menu + desktop shortcuts, "Open with" for PDFs)
+            - `FolioPDF-${{ steps.version.outputs.version }}-portable.exe`: no install, just run it
+
+            Works fully offline, and your files never leave your computer.
+            The app isn't code-signed, so if Windows SmartScreen warns you, click **More info → Run anyway**.
+
+            Built from ${{ github.sha }}.
