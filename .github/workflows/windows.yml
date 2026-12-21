@@ -1,6 +1,12 @@
 # Builds the Windows installer + portable .exe on a real Windows machine and
 # publishes them as a GitHub Release automatically.
 #
+# Where releases go:
+# - If the secret RELEASES_TOKEN is set, releases are published to the PUBLIC repo
+#   elegaspi0213/editpdffree-releases, so anyone can download them while this source repo stays private.
+#   The website links to .../releases/latest/download/FolioPDF-Setup.exe there.
+# - Otherwise they are published in this repo (only people with access can download them).
+#
 # - Every push to main builds and publishes release v<version> (version comes from package.json).
 #   Pushing again with the same version updates that release's files.
 #   Bump "version" in package.json to create a new release (e.g. 1.0.0 -> 1.0.1).
@@ -24,6 +30,9 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-latest
+    env:
+      PUBLIC_RELEASES_REPO: elegaspi0213/editpdffree-releases
+      HAS_RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -49,7 +58,27 @@ jobs:
           name: FolioPDF-windows-${{ steps.version.outputs.version }}
           path: release/*.exe
 
-      - name: Publish GitHub Release
+      - name: Publish release to the public downloads repo
+        if: env.HAS_RELEASES_TOKEN == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: ${{ env.PUBLIC_RELEASES_REPO }}
+          token: ${{ secrets.RELEASES_TOKEN }}
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Folio PDF v${{ steps.version.outputs.version }}
+          make_latest: 'true'
+          files: release/*.exe
+          body: |
+            **Windows downloads**
+            - `FolioPDF-Setup.exe`: installer (adds Start menu + desktop shortcuts, "Open with" for PDFs)
+            - `FolioPDF-Portable.exe`: no install, just run it
+
+            Works fully offline, and your files never leave your computer.
+            The app isn't code-signed, so if Windows SmartScreen warns you, click **More info → Run anyway**.
+
+
+      - name: Publish release in this repo (no RELEASES_TOKEN set)
+        if: env.HAS_RELEASES_TOKEN != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
@@ -59,10 +88,9 @@ jobs:
           files: release/*.exe
           body: |
             **Windows downloads**
-            - `FolioPDF-Setup-${{ steps.version.outputs.version }}.exe`: installer (adds Start menu + desktop shortcuts, "Open with" for PDFs)
-            - `FolioPDF-${{ steps.version.outputs.version }}-portable.exe`: no install, just run it
+            - `FolioPDF-Setup.exe`: installer (adds Start menu + desktop shortcuts, "Open with" for PDFs)
+            - `FolioPDF-Portable.exe`: no install, just run it
 
             Works fully offline, and your files never leave your computer.
             The app isn't code-signed, so if Windows SmartScreen warns you, click **More info → Run anyway**.
 
-            Built from ${{ github.sha }}.

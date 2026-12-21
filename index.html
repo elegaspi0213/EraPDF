@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Read and edit PDFs privately. Everything runs on your device." />
+    <meta name="description" content="Free PDF editor that never uploads your files. Read, sign and edit PDFs in your browser or offline on Windows." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Folio PDF</title>
   </head>
@@ -91,10 +91,16 @@
         <span class="page-indicator"><input id="page-input" type="text" value="0" aria-label="Page" /> / <span id="page-count">0</span></span>
       </div>
 
-      <a class="btn download-win" id="download-win" hidden target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24"><path d="M3 5.5 10 4.5v7H3Zm8-1.1L21 3v8.5H11ZM3 12.5h7v7l-7-1Zm8 0h10V21l-10-1.4Z"/></svg>
-        <span>Windows app</span>
-      </a>
+      <div class="topbar-end">
+        <span class="private-badge" title="Your PDF is processed on this device. Nothing is uploaded to any server.">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z M9 12l2 2 4-4"/></svg>
+          <span>Private · nothing uploaded</span>
+        </span>
+        <a class="btn download-win web-only" id="download-win" href="#" download title="Download the offline Windows app">
+          <svg viewBox="0 0 24 24"><path d="M3 5.5 10 4.5v7H3Zm8-1.1L21 3v8.5H11ZM3 12.5h7v7l-7-1Zm8 0h10V21l-10-1.4Z"/></svg>
+          <span>Windows app</span>
+        </a>
+      </div>
     </header>
 
     <div class="workspace">
@@ -108,21 +114,57 @@
 
       <main class="viewer" id="viewer">
         <section class="welcome" id="welcome">
-          <div class="drop" id="drop">
-            <svg viewBox="0 0 24 24" class="big"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5M12 18v-6m-3 3 3-3 3 3"/></svg>
-            <h1>Open a PDF to read or edit</h1>
-            <p>Drop a file here, or</p>
-            <button class="btn primary" data-action="open">Choose PDF</button>
-            <ul class="features">
-              <li>Add text, highlights, drawings, boxes, images and signatures</li>
-              <li>White-out content, rotate, reorder, delete and merge pages</li>
-              <li>Save a real PDF that opens anywhere</li>
-            </ul>
+          <div class="welcome-inner">
+            <div class="hero">
+              <h1>Free PDF editor that keeps your files private</h1>
+              <p>Read, sign and edit PDFs right here. No account, no upload, no catch.</p>
+            </div>
+
+            <div class="privacy-panel" id="privacy-panel">
+              <div class="privacy-head">
+                <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z M9 12l2 2 4-4"/></svg>
+                <div>
+                  <strong data-privacy-title>Your PDF never leaves your device</strong>
+                  <span data-privacy-text>Nothing is uploaded to any server, not even ours.</span>
+                </div>
+              </div>
+              <ul class="privacy-points web-only">
+                <li><b>Processed in your browser.</b> Opening, editing and saving all happen on your own computer.</li>
+                <li><b>Blocked from sending data.</b> The site's security policy stops this page from sending data to any server.</li>
+                <li><b>No accounts, no tracking, no copies.</b> Close the tab and nothing is left behind.</li>
+                <li><b>Check it yourself:</b> open your PDF, then turn off your Wi-Fi. Editing and saving keep working.</li>
+              </ul>
+            </div>
+
+            <div class="drop" id="drop">
+              <svg viewBox="0 0 24 24" class="big"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5M12 18v-6m-3 3 3-3 3 3"/></svg>
+              <h2>Open a PDF to read or edit</h2>
+              <p>Drop a file here, or</p>
+              <button class="btn primary" data-action="open">Choose PDF</button>
+              <ul class="features">
+                <li>Add text, highlights, drawings, boxes, images and signatures</li>
+                <li>White-out or permanently redact, rotate, reorder, delete and merge pages</li>
+                <li>Save a real PDF that opens anywhere</li>
+              </ul>
+            </div>
+
+            <div class="download-card web-only" id="download-card">
+              <div class="download-icon">
+                <svg viewBox="0 0 24 24"><path d="M3 5.5 10 4.5v7H3Zm8-1.1L21 3v8.5H11ZM3 12.5h7v7l-7-1Zm8 0h10V21l-10-1.4Z"/></svg>
+              </div>
+              <div class="download-text">
+                <strong>Still not comfortable using a website?</strong>
+                <span>Download the free Windows app. It runs 100% offline on your own computer and never connects to the internet.</span>
+              </div>
+              <div class="download-actions">
+                <a class="btn primary" id="dl-setup" href="#" download>
+                  <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+                  <span>Download for Windows</span>
+                </a>
+                <a class="dl-alt" id="dl-portable" href="#" download>or get the portable version (no install)</a>
+              </div>
+            </div>
           </div>
-          <p class="privacy">
-            <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z M9 12l2 2 4-4"/></svg>
-            <span data-privacy-text>Your file is processed entirely in this browser. Nothing is uploaded.</span>
-          </p>
         </section>
         <div class="pages" id="pages"></div>
       </main>

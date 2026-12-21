@@ -28,8 +28,7 @@ npm run build      # outputs dist/
 Deploy: push this folder to GitHub, then import it at vercel.com/new. Vercel reads `vercel.json` (build `npm run build`, output `dist`), so you don't need to change any settings.
 Or use the CLI: `npx vercel --prod`.
 
-Show the **"Windows app"** download button on the site: in Vercel, open Project → Settings → Environment Variables and add
-`VITE_WINDOWS_DOWNLOAD_URL = https://github.com/elegaspi0213/editpdffree/releases/latest`, then redeploy.
+The site's download buttons point to the public releases repo (see Releases below). To link somewhere else, set `VITE_WINDOWS_DOWNLOAD_URL` and `VITE_WINDOWS_PORTABLE_URL` in Vercel.
 
 The production build has a strict Content-Security-Policy (`connect-src 'self'`), so the page itself cannot send a document to any server.
 
@@ -42,7 +41,16 @@ The desktop app is the same code inside Electron, with extra protections:
 - it registers as an "Open with" handler for `.pdf` files
 
 ### Releases (automatic)
-Every push to `main` makes GitHub Actions build the Windows installer and portable `.exe` and publish them as **GitHub Release `v<version>`**, using the version in `package.json`. Pushing again with the same version updates that release's files. To publish a new release, bump `"version"` (e.g. `1.0.0` → `1.0.1`). Changes to `.md` files alone don't trigger a build.
+Every push to `main` makes GitHub Actions build `FolioPDF-Setup.exe` (installer) and `FolioPDF-Portable.exe` and publish them as release `v<version>`, using the version in `package.json`. To publish a new release, bump `"version"`. Changes to `.md` files alone don't trigger a build.
+
+**Public downloads while the source stays private:** the website's download buttons link to
+`https://github.com/elegaspi0213/editpdffree-releases/releases/latest/download/FolioPDF-Setup.exe`.
+To make that link work:
+1. Create a **public** repo named `editpdffree-releases` and tick "Add a README" (it needs one commit).
+2. Create a fine-grained personal access token at github.com/settings/personal-access-tokens. Give it access to **only** `editpdffree-releases`, with **Contents: Read and write**.
+3. In this repo, open Settings → Secrets and variables → Actions and add a secret named `RELEASES_TOKEN` containing that token.
+
+If `RELEASES_TOKEN` isn't set, releases are published in this private repo instead.
 
 To build on your own Windows PC instead, run `npm install`, then `npm run dist:win`. The `.exe` files are written to `release/`.
 

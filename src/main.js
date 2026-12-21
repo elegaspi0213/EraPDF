@@ -1608,8 +1608,17 @@ function hideLoading() {
 document.body.dataset.tool = 'select';
 syncControls();
 
+// Public download links. Releases are published to a public, releases-only repo so anyone can
+// download the installer directly (the source repo stays private). Override with VITE_* env vars.
+const RELEASES = import.meta.env.VITE_RELEASES_URL || 'https://github.com/elegaspi0213/editpdffree-releases/releases/latest/download';
+const SETUP_URL = import.meta.env.VITE_WINDOWS_DOWNLOAD_URL || `${RELEASES}/FolioPDF-Setup.exe`;
+const PORTABLE_URL = import.meta.env.VITE_WINDOWS_PORTABLE_URL || `${RELEASES}/FolioPDF-Portable.exe`;
+
 if (platform.isDesktop) {
-  document.querySelector('[data-privacy-text]').textContent = 'Desktop app — works offline. Your files never leave this computer.';
+  document.body.classList.add('desktop');
+  document.querySelector('[data-privacy-title]').textContent = 'Offline desktop app';
+  document.querySelector('[data-privacy-text]').textContent = 'Works without internet. Your files never leave this computer.';
+  document.querySelector('.private-badge span').textContent = 'Offline · nothing uploaded';
   platform.desktop.onOpenFile?.((file) => openDocument(file));
   platform.desktop.onMenu?.((cmd) => {
     if (cmd === 'save') save(false);
@@ -1619,13 +1628,9 @@ if (platform.isDesktop) {
   });
   platform.desktop.ready?.();
 } else {
-  const url = import.meta.env.VITE_WINDOWS_DOWNLOAD_URL;
-  if (url) {
-    const a = $('#download-win');
-    a.href = url;
-    a.hidden = false;
-  }
+  for (const id of ['#download-win', '#dl-setup']) $(id).href = SETUP_URL;
+  $('#dl-portable').href = PORTABLE_URL;
 }
 
 // Exposed for automated tests.
-window.__folio = { state, buildPdf, openDocument, setTool, setZoom };
+window.__folio = { state, buildPdf, openDocument, closeDocument, setTool, setZoom };

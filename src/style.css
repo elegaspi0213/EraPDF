@@ -47,7 +47,14 @@ button, input, select { font: inherit; color: inherit; }
 .zoom-label { min-width: 58px; font-variant-numeric: tabular-nums; }
 .page-indicator { margin-left: 6px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .page-indicator input { width: 40px; text-align: center; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
-.download-win { margin-left: auto; border-color: var(--line); background: var(--paper); }
+.topbar-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.download-win { border-color: var(--line); background: var(--paper); }
+.private-badge {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 99px;
+  background: #e8f6ee; color: #136c34; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.private-badge svg { width: 15px; height: 15px; }
+body.desktop .web-only { display: none !important; }
 .swatch { width: 32px; height: 32px; border-radius: var(--radius); display: grid; place-items: center; cursor: pointer; }
 .swatch:hover { background: #eef1f6; }
 .swatch input { width: 22px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; }
@@ -114,19 +121,50 @@ body.placing .overlay { cursor: copy; }
 }
 
 /* ---------- welcome ---------- */
-.welcome { position: absolute; inset: 0; display: grid; place-content: center; gap: 18px; padding: 24px; }
+.welcome { position: absolute; inset: 0; overflow-y: auto; padding: 32px 24px 48px; }
 body.has-doc .welcome { display: none; }
+.welcome-inner { width: min(640px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.hero { text-align: center; margin-bottom: 4px; }
+.hero h1 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
+.hero p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+.privacy-panel {
+  background: #f0faf4; border: 1px solid #bfe5cd; border-radius: 14px; padding: 16px 18px;
+}
+.privacy-head { display: flex; align-items: center; gap: 12px; }
+.privacy-head > svg { width: 34px; height: 34px; color: #16803c; stroke-width: 1.6; }
+.privacy-head strong { display: block; font-size: 16px; color: #0f5a2b; }
+.privacy-head span { display: block; color: #2c6b43; font-size: 13.5px; margin-top: 1px; }
+.privacy-points { margin: 12px 0 0; padding: 0 0 0 46px; color: #2f4a3a; font-size: 13px; line-height: 1.65; }
+.privacy-points b { color: #0f5a2b; }
+
 .drop {
-  width: min(560px, 90vw); padding: 40px 32px; text-align: center; background: var(--paper);
+  padding: 30px 28px; text-align: center; background: var(--paper);
   border: 2px dashed #c9cfdb; border-radius: 16px; transition: border-color .15s, background .15s;
 }
 .drop.over, body.drag-over .drop { border-color: var(--sel); background: #f3f7ff; }
-.drop .big { width: 48px; height: 48px; color: var(--accent); stroke-width: 1.4; }
-.drop h1 { font-size: 20px; margin: 12px 0 6px; }
+.drop .big { width: 44px; height: 44px; color: var(--accent); stroke-width: 1.4; }
+.drop h2 { font-size: 18px; margin: 10px 0 6px; }
 .drop p { margin: 0 0 14px; color: var(--ink-2); }
-.features { text-align: left; margin: 24px auto 0; padding: 0 0 0 18px; color: var(--ink-2); line-height: 1.75; max-width: 420px; }
-.privacy { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; color: var(--ink-2); font-size: 13px; }
-.privacy svg { color: #16803c; }
+.features { text-align: left; margin: 20px auto 0; padding: 0 0 0 18px; color: var(--ink-2); line-height: 1.7; max-width: 440px; font-size: 13.5px; }
+
+.download-card {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+}
+.download-icon { width: 42px; height: 42px; border-radius: 10px; background: #eef2fb; display: grid; place-items: center; color: #1f4fb8; }
+.download-icon svg { width: 22px; height: 22px; }
+.download-text strong { display: block; font-size: 14.5px; }
+.download-text span { display: block; color: var(--ink-2); font-size: 13px; margin-top: 2px; line-height: 1.45; }
+.download-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.download-actions .btn { height: 38px; padding: 0 14px; white-space: nowrap; }
+.dl-alt { font-size: 12px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+.dl-alt:hover { color: var(--ink); }
+@media (max-width: 640px) {
+  .download-card { grid-template-columns: 1fr; text-align: center; }
+  .download-icon { margin: 0 auto; }
+  .private-badge span { display: none; }
+}
 
 /* ---------- dialog + toast ---------- */
 dialog { border: 0; border-radius: 14px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
@@ -148,7 +186,6 @@ dialog h2 { margin: 0 0 12px; font-size: 16px; }
   .sidebar { width: 120px; }
   .thumb canvas { max-width: 84px; }
   .brand span, .btn span { display: none; }
-  .download-win { margin-left: 0; }
 }
 [hidden] { display: none !important; }
 
@@ -203,3 +240,16 @@ dialog h2 { margin: 0 0 12px; font-size: 16px; }
   .spinner, .loading-track.indeterminate .loading-bar { animation-duration: 3s; }
 }
 @media (max-width: 860px) { .doc-chip { max-width: 130px; } }
+
+/* tools are useless before a PDF is open */
+body:not(.has-doc) .tools, body:not(.has-doc) .style-controls, body:not(.has-doc) .zoom, body:not(.has-doc) [data-action="save"] { display: none; }
+
+/* keep the toolbar on one line while editing */
+body.has-doc .private-badge { padding: 0 7px; }
+body.has-doc .private-badge span, body.has-doc .download-win span { display: none; }
+body.has-doc .download-win { width: 32px; padding: 0; }
+
+body.has-doc .topbar { gap: 6px; }
+body.has-doc .group { padding-right: 6px; }
+body.has-doc .doc-chip { max-width: 190px; }
+@media (max-width: 1440px) { body.has-doc .group > .btn > span { display: none; } body.has-doc .group > .btn:not(.icon):not(.zoom-label) { width: 34px; padding: 0; } }
