@@ -92,6 +92,9 @@
       </div>
 
       <div class="topbar-end">
+        <button class="btn icon coffee-btn" data-action="support" title="Support EraPDF: buy me a coffee or send a GCash tip" aria-label="Support EraPDF">
+          <svg viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-.6.8-.6 1.7 0 2.5M12 2.5c-.6.8-.6 1.7 0 2.5"/></svg>
+        </button>
         <span class="private-badge" title="Your PDF is processed on this device. Nothing is uploaded to any server.">
           <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z M9 12l2 2 4-4"/></svg>
           <span>Private · nothing uploaded</span>
@@ -165,9 +168,24 @@
                 <a class="dl-alt" id="dl-portable" href="#" download>or get the portable version (no install)</a>
               </div>
             </div>
+            <div class="support-card">
+              <div class="support-copy">
+                <p class="eyebrow">Support EraPDF</p>
+                <h2>EraPDF is free.</h2>
+                <p>If it saved you time, you can buy me a coffee or send a tip through GCash. Thank you!</p>
+                <a class="btn btn-coffee" href="https://buymeacoffee.com/erabox" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-.6.8-.6 1.7 0 2.5M12 2.5c-.6.8-.6 1.7 0 2.5"/></svg><span>Buy me a coffee</span></a>
+              </div>
+              <div class="gcash">
+                <p class="gc-title">GCash</p>
+                <p class="gc-sub">Scan with the GCash app or any InstaPay app</p>
+                <img src="./img/gcash-qr.png" alt="GCash InstaPay QR code for tips to EraPDF" width="200" height="213" loading="lazy" />
+              </div>
+            </div>
+
             <p class="site-footer">
               Free and open source under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0</a>.
-              Want your own version? <a href="https://github.com/elegaspi0213/editpdffree/fork" target="_blank" rel="noopener">Fork it on GitHub</a> and keep it open source.
+              Want your own version? <a href="https://github.com/elegaspi0213/editpdffree/fork" target="_blank" rel="noopener">Fork it on GitHub</a> and keep it open source.<br />
+              Like it? <a href="https://buymeacoffee.com/erabox" target="_blank" rel="noopener">Buy me a coffee</a> or <a href="#" data-action="support">send a GCash tip</a>.
             </p>
           </div>
         </section>
@@ -185,6 +203,22 @@
           <button value="cancel" class="btn">Cancel</button>
           <button value="ok" class="btn primary" id="sig-ok">Use signature</button>
         </div>
+      </form>
+    </dialog>
+
+    <dialog id="support-dialog" class="support-dialog">
+      <form method="dialog">
+        <h2>Support EraPDF</h2>
+        <p>EraPDF is free. If it helps you, you can buy me a coffee or send a tip through GCash. Thank you!</p>
+        <div class="donate">
+          <a class="btn btn-coffee" href="https://buymeacoffee.com/erabox" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-.6.8-.6 1.7 0 2.5M12 2.5c-.6.8-.6 1.7 0 2.5"/></svg><span>Buy me a coffee</span></a>
+          <div class="gcash">
+            <p class="gc-title">GCash</p>
+            <p class="gc-sub">Scan with the GCash app or any InstaPay app</p>
+            <img src="./img/gcash-qr.png" alt="GCash InstaPay QR code for tips to EraPDF" width="200" height="213" />
+          </div>
+        </div>
+        <div class="dialog-actions"><span class="spacer"></span><button value="close" class="btn primary">Close</button></div>
       </form>
     </dialog>
 

@@ -64,6 +64,14 @@ vercel.json             Vercel build + security headers
 .github/workflows/      Windows build on GitHub Actions
 ```
 
+## Support EraPDF ☕
+
+EraPDF is free. If it helps you, you can [buy me a coffee](https://buymeacoffee.com/erabox) or send a tip through **GCash**. Scan the QR code below with the GCash app or any InstaPay app.
+
+<img src="public/img/gcash-qr.png" alt="GCash InstaPay QR code" width="220" />
+
+You'll find the same options on the website and in the Windows app (the ☕ button in the top bar).
+
 ## Open source: copy it, but keep it open 🔓
 
 This project is **free and open source** under the **[GNU AGPL-3.0](LICENSE)**. You're welcome to copy, use, change and even sell it. In return, your version has to stay open source too.

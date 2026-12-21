@@ -1478,6 +1478,7 @@ document.addEventListener('click', async (e) => {
       }
       case 'add-blank': return addBlankPage();
       case 'close': return closeDocument();
+      case 'support': e.preventDefault(); return $('#support-dialog').showModal();
     }
   }
   const tool = e.target.closest('button[data-tool]');

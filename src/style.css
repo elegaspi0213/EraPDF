@@ -258,3 +258,34 @@ body.has-doc .doc-chip { max-width: 190px; }
 .site-footer { text-align: center; color: var(--ink-3); font-size: 12.5px; line-height: 1.6; margin: 4px 0 0; }
 .site-footer a { color: var(--ink-2); }
 @media (max-width: 1320px) { body.has-doc .brand span { display: none; } }
+
+/* ---------- support (Buy me a coffee + GCash) ---------- */
+.btn-coffee {
+  background: #ffdd00; color: #1b1b1b; font-weight: 650; height: 40px; padding: 0 16px;
+  box-shadow: 0 8px 22px -10px rgba(200,170,0,.7);
+}
+.btn-coffee:hover:not(:disabled) { background: #ffe433; }
+.btn-coffee svg { width: 18px; height: 18px; }
+.coffee-btn { color: #a07a00; }
+.coffee-btn:hover { background: #fff6c2 !important; }
+.support-card {
+  display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; align-items: center;
+  padding: 24px; border-radius: 16px; background: linear-gradient(135deg, #1c2170, #3a2a8f); color: #fff;
+}
+.support-card .eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #ffdd00; }
+.support-card h2 { margin: 0 0 6px; font-size: 20px; color: #fff; }
+.support-card p { margin: 0 0 16px; color: rgba(255,255,255,.82); font-size: 14px; line-height: 1.5; }
+.gcash { background: #0a5bf0; border-radius: 14px; padding: 14px; text-align: center; }
+.gc-title { color: #fff; font-weight: 800; font-size: 17px; margin: 0; }
+.gc-sub { color: rgba(255,255,255,.85); font-size: 12px; margin: 2px 0 10px; }
+.gcash img { display: block; margin: 0 auto; border-radius: 10px; width: 100%; max-width: 200px; height: auto; background: #fff; }
+.support-dialog { width: min(420px, 92vw); }
+.support-dialog p { color: var(--ink-2); margin: 0 0 14px; line-height: 1.5; }
+.support-dialog .donate { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.support-dialog .donate .btn-coffee { width: 100%; }
+.support-dialog .gcash { width: 100%; }
+.support-dialog .gcash p { color: #fff; margin: 0; }
+.support-dialog .gcash .gc-sub { color: rgba(255,255,255,.85); margin: 2px 0 10px; }
+@media (max-width: 640px) {
+  .support-card { grid-template-columns: 1fr; text-align: center; }
+}
