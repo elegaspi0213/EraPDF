@@ -70,7 +70,7 @@ EraPDF is free. If it helps you, you can [buy me a coffee](https://buymeacoffee.
 
 <img src="public/img/gcash-qr.png" alt="GCash InstaPay QR code" width="220" />
 
-You'll find the same options on the website and in the Windows app (the ☕ button in the top bar).
+You'll find the same options on the website and in the Windows app: click **☕ Buy me a coffee** in the top bar.
 
 ## Open source: copy it, but keep it open 🔓
 
