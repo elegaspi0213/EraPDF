@@ -1,7 +1,7 @@
 {
   "name": "editpdffree",
   "productName": "Folio PDF",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Read and edit PDFs in the browser or offline on Windows. Files never leave your device.",
   "main": "electron/main.cjs",
   "author": "iuiuiu",

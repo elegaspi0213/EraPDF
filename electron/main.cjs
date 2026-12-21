@@ -89,6 +89,7 @@ function buildMenu() {
         { label: 'Open…', accelerator: 'CmdOrCtrl+O', click: send('open') },
         { label: 'Save', accelerator: 'CmdOrCtrl+S', click: send('save') },
         { label: 'Save As…', accelerator: 'CmdOrCtrl+Shift+S', click: send('save-as') },
+        { label: 'Close PDF', accelerator: 'CmdOrCtrl+W', click: send('close') },
         { type: 'separator' },
         { role: 'quit', label: 'Exit' },
       ],

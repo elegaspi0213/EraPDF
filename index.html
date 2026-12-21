@@ -25,6 +25,14 @@
         </button>
       </div>
 
+      <div class="doc-chip" id="doc-chip" hidden>
+        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5"/></svg>
+        <span id="doc-name"></span>
+        <button data-action="close" title="Close PDF" aria-label="Close PDF">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+
       <div class="group tools" role="toolbar" aria-label="Editing tools">
         <button class="tool active" data-tool="select" title="Select / move (V)">
           <svg viewBox="0 0 24 24"><path d="m5 3 14 8-6 2-3 6Z"/></svg>
@@ -132,6 +140,19 @@
         </div>
       </form>
     </dialog>
+
+    <div class="loading" id="loading" hidden role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="loading-icon">
+          <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5"/></svg>
+          <span class="spinner"></span>
+        </div>
+        <div class="loading-title" id="loading-title">Opening PDF</div>
+        <div class="loading-file" id="loading-file"></div>
+        <div class="loading-track"><div class="loading-bar" id="loading-bar"></div></div>
+        <div class="loading-detail" id="loading-detail"></div>
+      </div>
+    </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <input type="file" id="file-input" accept="application/pdf,.pdf" hidden />

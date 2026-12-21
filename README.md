@@ -11,7 +11,7 @@ Read and edit PDFs in the browser (deployable to Vercel) or offline as a Windows
 
 Select tool: click to select, drag to move, arrow keys to nudge (Shift = 10 px), drag the corner handle to resize images and boxes, double-click text to edit it, Delete to remove. Undo/redo with Ctrl+Z / Ctrl+Y.
 
-Shortcuts: `V` select · `T` text · `H` highlight · `D` draw · `R` rectangle · `W` white-out · `I` image · `S` signature · `Ctrl+O` open · `Ctrl+S` save · `Ctrl+Shift+S` save as · `Esc` cancel.
+Shortcuts: `V` select · `T` text · `H` highlight · `D` draw · `R` rectangle · `W` white-out · `I` image · `S` signature · `Ctrl+O` open · `Ctrl+S` save · `Ctrl+Shift+S` save as · `Esc` cancel. Close the current PDF with the **×** next to its name (`Ctrl+W` in the Windows app).
 
 **White-out vs redaction.** White-out only covers content. When you save a file that has white-out, Folio asks if you want to **permanently redact**. If you say yes, the affected pages are saved as images, so the covered text is truly gone (it can't be selected or copied out).
 

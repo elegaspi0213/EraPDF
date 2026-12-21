@@ -312,7 +312,7 @@ function askPassword(name, retry) {
   });
 }
 
-async function loadSource(bytes, name) {
+async function loadSource(bytes, name, onProgress) {
   const task = pdfjsLib.getDocument({
     data: bytes.slice(), // pdf.js transfers the buffer to its worker; keep our copy intact
     cMapUrl: PDFJS_ASSETS + 'cmaps/',
@@ -326,20 +326,43 @@ async function loadSource(bytes, name) {
   let encrypted = false;
   task.onPassword = async (update, reason) => {
     encrypted = true;
+    loadingPaused(true);
     const pw = await askPassword(name, reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD);
+    loadingPaused(false);
     if (pw == null) task.destroy();
     else update(pw);
   };
-  const doc = await task.promise;
-  const src = { id: uid('s'), name, bytes, doc, encrypted, pageCache: new Map() };
-  state.sources.set(src.id, src);
-  const pages = [];
-  for (let i = 0; i < doc.numPages; i++) {
-    const p = await doc.getPage(i + 1);
-    src.pageCache.set(i, p);
-    pages.push({ id: uid('p'), src: src.id, index: i, view: [...p.view], baseRot: p.rotate || 0, rot: 0, annots: [] });
+  task.onProgress = ({ loaded, total }) => onProgress?.(total ? (loaded / total) * 0.3 : null, 'Reading file…');
+  let doc;
+  try {
+    doc = await task.promise;
+  } catch (err) {
+    task.destroy();
+    throw err;
   }
+  const src = { id: uid('s'), name, bytes, doc, task, encrypted, pageCache: new Map() };
+  const pages = [];
+  try {
+    for (let i = 0; i < doc.numPages; i++) {
+      const p = await doc.getPage(i + 1);
+      src.pageCache.set(i, p);
+      pages.push({ id: uid('p'), src: src.id, index: i, view: [...p.view], baseRot: p.rotate || 0, rot: 0, annots: [] });
+      if (i % 5 === 0 || i === doc.numPages - 1) {
+        onProgress?.(0.3 + 0.7 * ((i + 1) / doc.numPages), `Preparing page ${i + 1} of ${doc.numPages}`);
+        await new Promise((r) => setTimeout(r, 0)); // let the progress bar paint
+      }
+    }
+  } catch (err) {
+    task.destroy();
+    throw err;
+  }
+  state.sources.set(src.id, src);
   return pages;
+}
+
+function destroySource(src) {
+  try { src.task?.destroy(); } catch { /* already gone */ }
+  state.sources.delete(src.id);
 }
 
 async function getPdfPage(pg) {
@@ -352,10 +375,12 @@ async function getPdfPage(pg) {
 async function openDocument(file) {
   if (!file) return;
   if (state.dirty && !confirm('You have unsaved changes. Open another file and discard them?')) return;
+  commitEditor();
   try {
-    busy(true);
-    const pages = await loadSource(file.bytes, file.name);
-    for (const [id, s] of state.sources) if (!pages.some((p) => p.src === id)) { s.doc.destroy(); state.sources.delete(id); }
+    showLoading('Opening PDF', file.name);
+    const pages = await loadSource(file.bytes, file.name, setLoadingProgress);
+    const keep = new Set(pages.map((p) => p.src));
+    for (const src of [...state.sources.values()]) if (!keep.has(src.id)) destroySource(src);
     state.pages = pages;
     state.target = { name: file.name, handle: file.handle, path: file.path };
     state.selected = null;
@@ -366,28 +391,72 @@ async function openDocument(file) {
     viewer.scrollTop = 0;
     setDirty(false);
     $('[data-action="save"]').disabled = false;
+    updateDocChip();
   } catch (err) {
-    if (err?.name !== 'AbortException') toast(`Couldn't open "${file.name}": ${err.message || err}`, true);
+    if (err?.name !== 'AbortException') toast(`Couldn't open "${file.name}": ${friendlyError(err)}`, true);
   } finally {
-    busy(false);
+    hideLoading();
   }
+}
+
+function closeDocument() {
+  if (!state.pages.length) return;
+  if (state.dirty && !confirm('You have unsaved changes. Close this PDF and discard them?')) return;
+  commitEditor();
+  cancelPlacing();
+  for (const src of [...state.sources.values()]) destroySource(src);
+  state.pages = [];
+  state.target = null;
+  state.selected = null;
+  state.currentPage = 0;
+  undoStack.length = redoStack.length = 0;
+  pageObserver.disconnect();
+  thumbObserver.disconnect();
+  pageEls.clear();
+  thumbEls.clear();
+  pagesEl.replaceChildren();
+  thumbsEl.replaceChildren();
+  document.body.classList.remove('has-doc');
+  $('[data-action="save"]').disabled = true;
+  $('#page-count').textContent = '0';
+  pageInput.value = '0';
+  setTool('select');
+  setDirty(false);
+  updateButtons();
+  updateDocChip();
+}
+
+function updateDocChip() {
+  const chip = $('#doc-chip');
+  const name = state.pages.length ? state.target?.name || 'Untitled.pdf' : '';
+  chip.hidden = !name;
+  $('#doc-name').textContent = name;
+  $('#doc-name').title = name;
+}
+
+function friendlyError(err) {
+  const name = err?.name || '';
+  if (name === 'InvalidPDFException') return 'this file is not a valid PDF, or it is damaged.';
+  if (name === 'PasswordException') return 'the password was not entered.';
+  return err?.message || String(err);
 }
 
 async function appendDocument(file) {
   if (!file) return;
   if (!state.pages.length) return openDocument(file);
+  commitEditor();
   try {
-    busy(true);
-    const pages = await loadSource(file.bytes, file.name);
+    showLoading('Adding pages', file.name);
+    const pages = await loadSource(file.bytes, file.name, setLoadingProgress);
     pushHistory();
     state.pages.push(...pages);
     buildAll();
     toast(`Added ${pages.length} page${pages.length === 1 ? '' : 's'} from ${file.name}`);
     scrollToPage(state.pages.length - pages.length);
   } catch (err) {
-    toast(`Couldn't add "${file.name}": ${err.message || err}`, true);
+    if (err?.name !== 'AbortException') toast(`Couldn't add "${file.name}": ${friendlyError(err)}`, true);
   } finally {
-    busy(false);
+    hideLoading();
   }
 }
 
@@ -1271,19 +1340,22 @@ async function save(saveAs = false) {
         'Cancel: keep text selectable and just cover it.'
       );
     }
-    busy(true, 'Saving…');
+    showLoading(flatten ? 'Redacting and saving' : 'Saving', state.target?.name || '');
+    setLoadingProgress(null, flatten ? 'Turning pages with white-out into images…' : 'Writing your changes…');
     const { bytes, replaced } = await buildPdf({ flatten });
+    hideLoading();
     const target = { ...(state.target || {}), name: suggestName(state.target?.name) };
     const res = await platform.savePdf(bytes, saveAs ? target : state.target?.path || state.target?.handle ? state.target : target, { saveAs });
     if (!res) return;
     state.target = res;
     setDirty(false);
+    updateDocChip();
     toast(replaced ? 'Saved. Some characters the built-in fonts can’t show were replaced with “?”.' : `Saved ${res.name || ''}`.trim());
   } catch (err) {
     console.error(err);
     toast(`Save failed: ${err.message || err}`, true);
   } finally {
-    busy(false);
+    hideLoading();
   }
 }
 
@@ -1403,6 +1475,7 @@ document.addEventListener('click', async (e) => {
         return f && appendDocument(await platform.fileToPdf(f));
       }
       case 'add-blank': return addBlankPage();
+      case 'close': return closeDocument();
     }
   }
   const tool = e.target.closest('button[data-tool]');
@@ -1493,9 +1566,40 @@ function toast(msg, error = false) {
   toastTimer = setTimeout(() => t.classList.remove('show'), error ? 5000 : 2600);
 }
 
-function busy(on, msg) {
-  document.body.style.cursor = on ? 'progress' : '';
-  if (on && msg) toast(msg);
+let loadingTimer = 0;
+function showLoading(title, fileName) {
+  const el = $('#loading');
+  $('#loading-title').textContent = title;
+  $('#loading-file').textContent = fileName || '';
+  setLoadingProgress(null, 'Reading file…');
+  document.body.style.cursor = 'progress';
+  clearTimeout(loadingTimer);
+  // only show the overlay if the work takes longer than a moment, to avoid a flash on small files
+  loadingTimer = setTimeout(() => { el.hidden = false; requestAnimationFrame(() => el.classList.add('show')); }, 120);
+}
+
+function setLoadingProgress(frac, detail) {
+  const bar = $('#loading-bar');
+  const track = bar.parentElement;
+  if (frac == null) {
+    track.classList.add('indeterminate');
+  } else {
+    track.classList.remove('indeterminate');
+    bar.style.width = `${Math.round(Math.max(0.03, Math.min(1, frac)) * 100)}%`;
+  }
+  if (detail) $('#loading-detail').textContent = detail;
+}
+
+function loadingPaused(paused) {
+  $('#loading').classList.toggle('paused', paused);
+}
+
+function hideLoading() {
+  clearTimeout(loadingTimer);
+  const el = $('#loading');
+  el.classList.remove('show', 'paused');
+  el.hidden = true;
+  document.body.style.cursor = '';
 }
 
 // ---------------------------------------------------------------------------
@@ -1511,6 +1615,7 @@ if (platform.isDesktop) {
     if (cmd === 'save') save(false);
     if (cmd === 'save-as') save(true);
     if (cmd === 'open') $('[data-action="open"]').click();
+    if (cmd === 'close') closeDocument();
   });
   platform.desktop.ready?.();
 } else {
