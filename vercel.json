@@ -39,7 +39,7 @@
   "redirects": [
     {
       "source": "/download",
-      "destination": "https://github.com/elegaspi0213/editpdffree/releases/latest/download/EraPDF-Setup.exe",
+      "destination": "https://github.com/elegaspi0213/EraPDF/releases/latest/download/EraPDF-Setup.exe",
       "permanent": false
     }
   ]

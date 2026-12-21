@@ -47,7 +47,7 @@ The desktop app is the same code inside Electron, with extra protections:
 Every push to `main` makes GitHub Actions build `EraPDF-Setup.exe` (installer) and `EraPDF-Portable.exe` and publish them as release `v<version>`, using the version in `package.json`. To publish a new release, bump `"version"`. Changes to `.md` files alone don't trigger a build.
 
 The website's download buttons link straight to the newest installer:
-`https://github.com/elegaspi0213/editpdffree/releases/latest/download/EraPDF-Setup.exe`. This works because the repo is public.
+`https://github.com/elegaspi0213/EraPDF/releases/latest/download/EraPDF-Setup.exe`. This works because the repo is public.
 
 To build on your own Windows PC instead, run `npm install`, then `npm run dist:win`. The `.exe` files are written to `release/`.
 

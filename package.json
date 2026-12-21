@@ -1,7 +1,7 @@
 {
   "name": "erapdf",
   "productName": "EraPDF",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "EraPDF: read and edit PDFs in the browser or offline on Windows. Files never leave your device.",
   "main": "electron/main.cjs",
   "author": "elegaspi0213",
@@ -65,7 +65,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/elegaspi0213/editpdffree.git"
+    "url": "https://github.com/elegaspi0213/EraPDF.git"
   },
-  "homepage": "https://github.com/elegaspi0213/editpdffree"
+  "homepage": "https://github.com/elegaspi0213/EraPDF"
 }

@@ -1,4 +1,4 @@
-// EraPDF (editpdffree): https://github.com/elegaspi0213/editpdffree
+// EraPDF: https://github.com/elegaspi0213/EraPDF
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import './style.css';
 import * as pdfjsLib from 'pdfjs-dist';
@@ -1662,7 +1662,7 @@ syncControls();
 
 // Every download button starts the installer download directly (no GitHub page in between).
 // "latest/download/<file>" always resolves to the newest release's file.
-const SETUP_URL = 'https://github.com/elegaspi0213/editpdffree/releases/latest/download/EraPDF-Setup.exe';
+const SETUP_URL = 'https://github.com/elegaspi0213/EraPDF/releases/latest/download/EraPDF-Setup.exe';
 
 if (platform.isDesktop) {
   document.body.classList.add('desktop');
