@@ -1630,8 +1630,25 @@ if (platform.isDesktop) {
   });
   platform.desktop.ready?.();
 } else {
-  for (const id of ['#download-win', '#dl-setup']) $(id).href = SETUP_URL;
+  for (const id of ['#download-win', '#dl-setup', '#intro-app']) $(id).href = SETUP_URL;
   $('#dl-portable').href = PORTABLE_URL;
+  showIntroOnce();
+}
+
+// First-visit welcome pop-up. "Don't show this again" is remembered in this browser only.
+function showIntroOnce() {
+  const KEY = 'erapdf.hideIntro';
+  let hidden = false;
+  try { hidden = localStorage.getItem(KEY) === '1'; } catch { /* storage blocked: show it */ }
+  if (hidden) return;
+  const dlg = $('#intro-dialog');
+  dlg.addEventListener('close', () => {
+    if ($('#intro-dont').checked) {
+      try { localStorage.setItem(KEY, '1'); } catch { /* ignore */ }
+    }
+  }, { once: true });
+  $('#intro-app').addEventListener('click', () => setTimeout(() => dlg.close(), 300));
+  dlg.showModal();
 }
 
 // Exposed for automated tests in development builds only.

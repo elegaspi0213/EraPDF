@@ -294,3 +294,30 @@ body.has-doc .coffee-btn span { display: none; }
   .support-card { grid-template-columns: 1fr; text-align: center; }
 }
 @media (min-width: 1580px) { body.has-doc .coffee-btn { width: auto; padding: 0 10px; } body.has-doc .coffee-btn span { display: inline; } }
+
+.dl-note { font-size: 11.5px; color: var(--ink-3); }
+
+/* ---------- first-visit welcome pop-up ---------- */
+.intro-dialog { width: min(480px, 92vw); padding: 26px 26px 20px; }
+.intro-badge { width: 52px; height: 52px; border-radius: 14px; background: #e8f6ee; color: #16803c; display: grid; place-items: center; margin-bottom: 12px; }
+.intro-badge svg { width: 28px; height: 28px; }
+.intro-dialog h2 { font-size: 20px; margin: 0 0 4px; }
+.intro-lead { margin: 0 0 16px; color: var(--ink-2); }
+.intro-point { display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; }
+.intro-point > svg { width: 22px; height: 22px; flex: none; margin-top: 1px; }
+.intro-point strong { display: block; font-size: 14px; margin-bottom: 2px; }
+.intro-point span { display: block; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.intro-point.safe { background: #f0faf4; border: 1px solid #bfe5cd; }
+.intro-point.safe > svg, .intro-point.safe strong { color: #136c34; }
+.intro-point.app { background: #f2f5fd; border: 1px solid #d6dff5; }
+.intro-point.app > svg, .intro-point.app strong { color: #1f4fb8; }
+.intro-dont { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 13px; color: var(--ink-2); cursor: pointer; user-select: none; }
+.intro-dont input { width: 16px; height: 16px; accent-color: var(--accent); }
+.intro-actions { margin-top: 16px; }
+.intro-actions .btn { height: 38px; }
+.intro-actions .btn:not(.primary) { border-color: var(--line); }
+@media (max-width: 480px) {
+  .intro-actions { flex-direction: column-reverse; align-items: stretch; }
+  .intro-actions .spacer { display: none; }
+}
+.intro-actions .btn span, .download-actions .btn span { display: inline !important; }
