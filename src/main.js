@@ -344,11 +344,23 @@ async function loadSource(bytes, name, onProgress) {
   }
   const src = { id: uid('s'), name, bytes, doc, task, encrypted, pageCache: new Map() };
   const pages = [];
+  let lastView = [0, 0, 612, 792];
   try {
     for (let i = 0; i < doc.numPages; i++) {
-      const p = await doc.getPage(i + 1);
-      src.pageCache.set(i, p);
-      pages.push({ id: uid('p'), src: src.id, index: i, view: [...p.view], baseRot: p.rotate || 0, rot: 0, annots: [] });
+      let p = null;
+      try {
+        p = await doc.getPage(i + 1);
+      } catch (err) {
+        // A damaged page shouldn't stop the rest of the file from opening.
+        console.warn(`Page ${i + 1} of "${name}" could not be read:`, err);
+      }
+      if (p) {
+        src.pageCache.set(i, p);
+        lastView = [...p.view];
+        pages.push({ id: uid('p'), src: src.id, index: i, view: [...p.view], baseRot: p.rotate || 0, rot: 0, annots: [] });
+      } else {
+        pages.push({ id: uid('p'), src: src.id, index: i, view: [...lastView], baseRot: 0, rot: 0, annots: [], damaged: true });
+      }
       if (i % 5 === 0 || i === doc.numPages - 1) {
         onProgress?.(0.3 + 0.7 * ((i + 1) / doc.numPages), `Preparing page ${i + 1} of ${doc.numPages}`);
         await new Promise((r) => setTimeout(r, 0)); // let the progress bar paint
@@ -358,8 +370,18 @@ async function loadSource(bytes, name, onProgress) {
     task.destroy();
     throw err;
   }
+  if (!pages.length || pages.every((pg) => pg.damaged)) {
+    task.destroy();
+    throw Object.assign(new Error('damaged'), { name: 'InvalidPDFException' });
+  }
   state.sources.set(src.id, src);
   return pages;
+}
+
+function warnIfDamaged(pages, name) {
+  if (!pages.some((pg) => pg.damaged)) return;
+  toast(`"${name}" is damaged, so parts of it are missing and some pages may look blank. Opening it in another app won't help. Try downloading the file again.`, true);
+}" is damaged: ${n} page${n === 1 ? '' : 's'} couldn't be read and ${n === 1 ? 'is' : 'are'} shown blank. Try downloading the file again.`, true);
 }
 
 function destroySource(src) {
@@ -368,6 +390,7 @@ function destroySource(src) {
 }
 
 async function getPdfPage(pg) {
+  if (pg.damaged) return null;
   const src = state.sources.get(pg.src);
   if (!src) return null;
   if (!src.pageCache.has(pg.index)) src.pageCache.set(pg.index, await src.doc.getPage(pg.index + 1));
@@ -394,6 +417,7 @@ async function openDocument(file) {
     setDirty(false);
     $('[data-action="save"]').disabled = false;
     updateDocChip();
+    warnIfDamaged(pages, file.name);
   } catch (err) {
     if (err?.name !== 'AbortException') toast(`Couldn't open "${file.name}": ${friendlyError(err)}`, true);
   } finally {
@@ -454,6 +478,7 @@ async function appendDocument(file) {
     state.pages.push(...pages);
     buildAll();
     toast(`Added ${pages.length} page${pages.length === 1 ? '' : 's'} from ${file.name}`);
+    warnIfDamaged(pages, file.name);
     scrollToPage(state.pages.length - pages.length);
   } catch (err) {
     if (err?.name !== 'AbortException') toast(`Couldn't add "${file.name}": ${friendlyError(err)}`, true);
@@ -538,6 +563,13 @@ async function renderPage(pg) {
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (pg.damaged) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#8a93a6';
+        ctx.textAlign = 'center';
+        ctx.font = `${Math.max(12, 16 * state.zoom)}px "Segoe UI", system-ui, sans-serif`;
+        ctx.fillText('This page is damaged and can\u2019t be shown.', w / 2, h / 2);
+      }
     }
     if (el.renderingKey !== key || !el.wrap.isConnected) return;
     el.base.replaceWith(canvas);
@@ -1285,21 +1317,39 @@ async function buildPdf({ flatten = false } = {}) {
     return images.get(id);
   };
 
+  // If the two PDF engines disagree about a damaged file's pages, save those pages exactly as displayed.
+  const mismatched = async (pg) => {
+    if (!pg.src) return false;
+    const src = state.sources.get(pg.src);
+    if (src.mismatch === undefined) {
+      try { src.mismatch = (await getLib(pg.src)).getPageCount() !== src.doc.numPages; }
+      catch (err) { if (/encrypted/i.test(err.message)) throw err; src.mismatch = true; }
+    }
+    return src.mismatch;
+  };
+
   for (const pg of state.pages) {
     let page;
-    if (flatten && pg.annots.some((a) => a.mode === 'whiteout')) {
-      // True redaction: replace the page with a picture of it, so covered text is gone from the file.
-      const jpg = await out.embedJpg(await rasterizePage(pg, 200));
+    const redact = flatten && pg.annots.some((a) => a.mode === 'whiteout');
+    if (redact || (!pg.damaged && (await mismatched(pg)))) {
+      // Redaction (or a damaged file): replace the page with a picture of it, exactly as shown.
+      const jpg = await out.embedJpg(await rasterizePage(pg, redact ? 200 : 150));
       const w = pg.view[2] - pg.view[0], h = pg.view[3] - pg.view[1];
       page = out.addPage([w, h]);
       page.drawImage(jpg, { x: 0, y: 0, width: w, height: h });
       page.setRotation(degrees(totalRot(pg)));
       continue;
     }
-    if (pg.src) {
-      const lib = await getLib(pg.src);
-      [page] = await out.copyPages(lib, [pg.index]);
-      out.addPage(page);
+    if (pg.src && !pg.damaged) {
+      try {
+        const lib = await getLib(pg.src);
+        [page] = await out.copyPages(lib, [pg.index]);
+        out.addPage(page);
+      } catch (err) {
+        if (/encrypted/i.test(err.message)) throw err;
+        console.warn('Page could not be copied, saving it blank', err);
+        page = out.addPage([pg.view[2] - pg.view[0], pg.view[3] - pg.view[1]]);
+      }
     } else {
       page = out.addPage([pg.view[2] - pg.view[0], pg.view[3] - pg.view[1]]);
     }
@@ -1566,7 +1616,7 @@ function toast(msg, error = false) {
   t.classList.toggle('error', error);
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), error ? 5000 : 2600);
+  toastTimer = setTimeout(() => t.classList.remove('show'), error ? Math.max(5000, msg.length * 70) : 2600);
 }
 
 let loadingTimer = 0;
