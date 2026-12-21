@@ -1608,9 +1608,8 @@ function hideLoading() {
 document.body.dataset.tool = 'select';
 syncControls();
 
-// Public download links. Releases are published to a public, releases-only repo so anyone can
-// download the installer directly (the source repo stays private). Override with VITE_* env vars.
-const RELEASES = import.meta.env.VITE_RELEASES_URL || 'https://github.com/elegaspi0213/editpdffree-releases/releases/latest/download';
+// Direct download links to the latest GitHub Release (the repo is public). Override with VITE_* env vars.
+const RELEASES = import.meta.env.VITE_RELEASES_URL || 'https://github.com/elegaspi0213/editpdffree/releases/latest/download';
 const SETUP_URL = import.meta.env.VITE_WINDOWS_DOWNLOAD_URL || `${RELEASES}/FolioPDF-Setup.exe`;
 const PORTABLE_URL = import.meta.env.VITE_WINDOWS_PORTABLE_URL || `${RELEASES}/FolioPDF-Portable.exe`;
 
