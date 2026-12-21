@@ -236,6 +236,30 @@
       </form>
     </dialog>
 
+    <dialog id="problem-dialog" class="problem-dialog" aria-labelledby="problem-title">
+      <form method="dialog">
+        <div class="problem-icon" id="problem-icon">
+          <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5"/><path d="M12 11v4M12 18v.01"/></svg>
+        </div>
+        <h2 id="problem-title"></h2>
+        <p class="problem-file" id="problem-file"></p>
+        <p class="problem-message" id="problem-message"></p>
+        <div class="problem-tips" id="problem-tips-box">
+          <strong>What you can try</strong>
+          <ul id="problem-tips"></ul>
+        </div>
+        <p class="problem-safe">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z M9 12l2 2 4-4"/></svg>
+          Your file was only checked on this device. Nothing was uploaded.
+        </p>
+        <div class="dialog-actions">
+          <button value="other" class="btn" id="problem-other">Open a different PDF</button>
+          <span class="spacer"></span>
+          <button value="ok" class="btn primary" id="problem-ok" autofocus>OK</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="support-dialog" class="support-dialog">
       <form method="dialog">
         <h2>Support EraPDF</h2>

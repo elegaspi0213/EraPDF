@@ -335,3 +335,18 @@ body.has-doc .gh-btn span { display: none; }
 .intro-point.code a { color: var(--ink); }
 @media (max-width: 1365px) { body.has-doc .doc-chip { max-width: 140px; } }
 @media (max-width: 1279px) { body.has-doc .doc-chip { max-width: 96px; } body.has-doc .num span { display: none; } body.has-doc .zoom-label { min-width: 48px; } }
+
+/* ---------- friendly problem pop-up ---------- */
+.problem-dialog { width: min(460px, 92vw); padding: 26px 26px 20px; }
+.problem-icon { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 12px; background: #fdecef; color: var(--hot); }
+.problem-icon.warn { background: #fff4dc; color: #a86a00; }
+.problem-icon svg { width: 28px; height: 28px; }
+.problem-dialog h2 { font-size: 19px; margin: 0 0 4px; }
+.problem-file { margin: 0 0 12px; color: var(--ink-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.problem-message { margin: 0 0 14px; color: var(--ink-2); line-height: 1.55; }
+.problem-tips { background: #f6f7f9; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.problem-tips strong { font-size: 13px; }
+.problem-tips ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; line-height: 1.6; }
+.problem-safe { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 12px; color: #2c6b43; }
+.problem-safe svg { width: 15px; height: 15px; color: #16803c; }
+.problem-dialog .dialog-actions .btn { height: 36px; }

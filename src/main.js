@@ -380,7 +380,13 @@ async function loadSource(bytes, name, onProgress) {
 
 function warnIfDamaged(pages, name) {
   if (!pages.some((pg) => pg.damaged)) return;
-  toast(`"${name}" is damaged, so parts of it are missing and some pages may look blank. Try downloading the file again.`, true);
+  showProblem({
+    warn: true,
+    title: 'This PDF is partly damaged',
+    fileName: name,
+    message: 'We opened everything we could, but parts of this file are corrupted or missing, so some pages may look blank or incomplete.',
+    tips: ['Download the file again from where you got it to get a complete copy', 'Ask the sender to send it again'],
+  });
 }
 
 function destroySource(src) {
@@ -418,7 +424,7 @@ async function openDocument(file) {
     updateDocChip();
     warnIfDamaged(pages, file.name);
   } catch (err) {
-    if (err?.name !== 'AbortException') toast(`Couldn't open "${file.name}": ${friendlyError(err)}`, true);
+    if (err?.name !== 'AbortException') showProblem({ ...describeOpenError(err, file), fileName: file.name });
   } finally {
     hideLoading();
   }
@@ -459,11 +465,64 @@ function updateDocChip() {
   $('#doc-name').title = name;
 }
 
-function friendlyError(err) {
+// Friendly explanations for problems, shown in a pop-up instead of a technical error.
+function describeOpenError(err, file) {
   const name = err?.name || '';
-  if (name === 'InvalidPDFException') return 'this file is not a valid PDF, or it is damaged.';
-  if (name === 'PasswordException') return 'the password was not entered.';
-  return err?.message || String(err);
+  const msg = String(err?.message || '');
+  const looksLikePdf = file?.bytes?.length >= 5 && String.fromCharCode(...file.bytes.subarray(0, 1024)).includes('%PDF');
+  if (!file?.bytes?.length || /empty/i.test(msg)) {
+    return {
+      title: 'This file is empty',
+      message: 'There is nothing inside this file, so there is no PDF to show. This usually happens when a download didn\u2019t finish.',
+      tips: ['Download the file again and wait until it finishes', 'Ask the sender to send it again'],
+    };
+  }
+  if (name === 'InvalidPDFException' && !looksLikePdf) {
+    return {
+      title: 'This isn\u2019t a PDF file',
+      message: 'The file ends in .pdf, but inside it\u2019s a different kind of file (for example a Word document or a picture) that was renamed.',
+      tips: ['Open it with the app it was made in, then save or export it as a PDF', 'Ask the sender for the PDF version'],
+    };
+  }
+  if (name === 'InvalidPDFException' || /xref|corrupt|damaged|invalid/i.test(msg)) {
+    return {
+      title: 'This PDF is damaged',
+      message: 'The file is corrupted, so it can\u2019t be opened. This usually happens when a download stops halfway or the file got damaged while it was being copied.',
+      tips: ['Download the file again from where you got it', 'Ask the sender to send it again', 'If you have another copy, try that one'],
+    };
+  }
+  if (name === 'PasswordException') {
+    return {
+      title: 'This PDF needs a password',
+      message: 'The PDF is locked, and it can\u2019t be opened without the correct password.',
+      tips: ['Ask the person who sent it for the password', 'Open it again and type the password when asked'],
+    };
+  }
+  return {
+    title: 'We couldn\u2019t open this PDF',
+    message: 'Something about this file stopped it from opening. It may be damaged or use a feature EraPDF doesn\u2019t support yet.',
+    tips: ['Download the file again', 'Try opening it once more', 'If it keeps happening, the file is probably damaged'],
+    detail: msg,
+  };
+}
+
+function showProblem({ title, message, tips = [], fileName = '', warn = false, detail = '' }) {
+  const dlg = $('#problem-dialog');
+  $('#problem-title').textContent = title;
+  $('#problem-file').textContent = fileName;
+  $('#problem-file').hidden = !fileName;
+  $('#problem-message').textContent = message;
+  $('#problem-tips').replaceChildren(...tips.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+  $('#problem-tips-box').hidden = !tips.length;
+  $('#problem-icon').classList.toggle('warn', warn);
+  $('#problem-ok').textContent = warn ? 'Keep reading' : 'OK';
+  if (detail) console.warn('Details:', detail);
+  if (dlg.open) dlg.close();
+  dlg.returnValue = '';
+  dlg.addEventListener('close', () => {
+    if (dlg.returnValue === 'other') $('[data-action="open"]').click();
+  }, { once: true });
+  dlg.showModal();
 }
 
 async function appendDocument(file) {
@@ -480,7 +539,7 @@ async function appendDocument(file) {
     warnIfDamaged(pages, file.name);
     scrollToPage(state.pages.length - pages.length);
   } catch (err) {
-    if (err?.name !== 'AbortException') toast(`Couldn't add "${file.name}": ${friendlyError(err)}`, true);
+    if (err?.name !== 'AbortException') showProblem({ ...describeOpenError(err, file), fileName: file.name });
   } finally {
     hideLoading();
   }
@@ -1404,7 +1463,17 @@ async function save(saveAs = false) {
     toast(replaced ? 'Saved. Some characters the built-in fonts can’t show were replaced with “?”.' : `Saved ${res.name || ''}`.trim());
   } catch (err) {
     console.error(err);
-    toast(`Save failed: ${err.message || err}`, true);
+    const locked = /encrypted/i.test(err?.message || '');
+    showProblem({
+      title: locked ? 'This PDF is locked against changes' : 'We couldn\u2019t save your PDF',
+      message: locked
+        ? 'This PDF is password-protected, so EraPDF can show it but can\u2019t save changes to it.'
+        : 'Something went wrong while saving. Your changes are still here; nothing was lost.',
+      tips: locked
+        ? ['Remove the password protection in the app that created it, then open it again here']
+        : ['Try saving again', 'Try Save As and choose a different folder or file name', 'Make sure the file isn\u2019t open in another program'],
+      detail: err?.message || String(err),
+    });
   } finally {
     hideLoading();
   }
@@ -1587,7 +1656,7 @@ window.addEventListener('drop', async (e) => {
   dragDepth = 0;
   document.body.classList.remove('drag-over');
   const file = [...e.dataTransfer.files].find((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
-  if (!file) return toast('Please drop a PDF file.', true);
+  if (!file) return showProblem({ title: 'That\u2019s not a PDF', message: 'EraPDF opens PDF files. The file you dropped isn\u2019t one.', tips: ['Drop a file that ends in .pdf', 'Or click \u201cChoose PDF\u201d to pick one'] });
   const pdf = await platform.fileToPdf(file);
   if (e.target.closest?.('#sidebar') && state.pages.length) appendDocument(pdf);
   else openDocument(pdf);
