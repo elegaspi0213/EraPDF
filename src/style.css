@@ -255,7 +255,7 @@ body.has-doc .doc-chip { max-width: 190px; }
 .privacy-points a { color: #0f5a2b; font-weight: 600; }
 .site-footer { text-align: center; color: var(--ink-3); font-size: 12.5px; line-height: 1.6; margin: 4px 0 0; }
 .site-footer a { color: var(--ink-2); }
-@media (max-width: 1320px) { body.has-doc .brand span { display: none; } }
+@media (max-width: 1365px) { body.has-doc .brand span { display: none; } }
 
 /* ---------- support (Buy me a coffee + GCash) ---------- */
 .btn-coffee {
@@ -319,3 +319,19 @@ body.has-doc .coffee-btn span { display: none; }
   .intro-actions .spacer { display: none; }
 }
 .intro-actions .btn span, .download-actions .btn span { display: inline !important; }
+
+/* ---------- GitHub / open source ---------- */
+.gh-mark { fill: currentColor; stroke: none; }
+.gh-btn { color: var(--ink); border: 1px solid var(--line); background: var(--paper); font-size: 13px; font-weight: 600; }
+.gh-btn .gh-mark { width: 16px; height: 16px; }
+body.has-doc .gh-btn { width: 32px; padding: 0; }
+body.has-doc .gh-btn span { display: none; }
+@media (min-width: 1700px) { body.has-doc .gh-btn { width: auto; padding: 0 10px; } body.has-doc .gh-btn span { display: inline; } }
+@media (max-width: 640px) { .gh-btn { width: 32px; padding: 0; } .gh-btn span { display: none; } }
+.intro-point.code { background: #f6f7f9; border: 1px solid var(--line); }
+.intro-point.code > svg { color: var(--ink); width: 20px; height: 20px; }
+.intro-point.code strong { color: var(--ink); }
+.intro-point a { color: inherit; font-weight: 600; }
+.intro-point.code a { color: var(--ink); }
+@media (max-width: 1365px) { body.has-doc .doc-chip { max-width: 140px; } }
+@media (max-width: 1279px) { body.has-doc .doc-chip { max-width: 96px; } body.has-doc .num span { display: none; } body.has-doc .zoom-label { min-width: 48px; } }
